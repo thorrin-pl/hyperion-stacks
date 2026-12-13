@@ -1,0 +1,15 @@
+# Pliki systemowe i edytory
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+
+# Jawne sekrety robocze (zaszyfrowane używają rozszerzenia *.sops.*)
+*.secret
+!*.sops.secret
+*.key
+*.pem
+keys.txt
+
+# Lokalne nadpisania
+.env.local
