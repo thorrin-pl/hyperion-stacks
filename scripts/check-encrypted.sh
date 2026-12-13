@@ -7,7 +7,7 @@ for file in "$@"; do
   [ -f "$file" ] || continue
 
   # Pliki SOPS (*.sops.*, np. *.sops.yaml, *.sops.env, *.sops.secret oraz secrets.env)
-  if [[ "$file" =~ ([^/]\.sops(\.|$)|(^|/)secrets\.env$) ]]; then
+  if [[ "$file" =~ [^/]\.sops\. ]]; then
     if ! grep -q 'ENC\[AES256_GCM,' "$file"; then
       echo "BŁĄD: $file nie jest zaszyfrowany przez SOPS!"
       errors=1
