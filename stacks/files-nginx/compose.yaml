@@ -1,0 +1,44 @@
+services:
+  nginx:
+    image: nginx:latest
+    container_name: files-nginx
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    configs:
+      - source: default_config
+        target: /etc/nginx/conf.d/default.conf
+    volumes:
+      - /volume1/logos:/data:ro # folder z udostępnianymi plikami
+    networks:
+      - proxy
+    # ports:
+    #   - "3000:80"
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: proxy
+      traefik.http.routers.files.rule: Host(`files.${DOMAIN_NAME}`)
+      traefik.http.routers.files.entrypoints: websecure
+      traefik.http.routers.files.tls.certresolver: letsencrypt
+      traefik.http.services.files.loadbalancer.server.port: 80
+    
+      homepage.group: tools
+      homepage.name: files
+      homepage.icon: files
+      homepage.href: https://files.${DOMAIN_NAME}
+      homepage.description: https files hosting
+
+networks:
+  proxy:
+    external: true
+
+configs:
+  default_config:
+    content: |
+      server {
+        listen *:80;
+        server_name files.${DOMAIN_NAME} www.files.${DOMAIN_NAME};
+
+        root /data;
+        autoindex on;
+      }
