@@ -5,7 +5,7 @@ services:
     
     environment:
       TZ: Europe/Warsaw
-      LOG_LEVEL: info
+      LOG_LEVEL: warn
       SELF_UPDATE_ENABLED: "true"
       SELF_UPDATE_STRATEGY: auto
       POLL_CONFIG: |
