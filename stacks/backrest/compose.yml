@@ -30,8 +30,8 @@ services:
       - cache:/cache
 
       # katalogi do backupu
-      - ${DATA_DIR}:/backup/stacks-data:ro
-      - ${BACKUP_DIR}:/backup/stacks-backup:ro
+      - /volume1/docker/data:/backup/stacks-data:ro
+      - /volume1/Backup/apps-docker:/backup/stacks-backup:ro
       - /volume1/home:/backup/home:ro
       - /volume1/photos:/backup/photos:ro
       - /volume1/Backup:/backup/Backup:ro
