@@ -1,0 +1,60 @@
+name: backrest
+
+services:
+  backrest:
+    image: ghcr.io/garethgeorge/backrest:v1.14.1
+    container_name: backrest
+    restart: always
+
+    networks:
+      - proxy
+
+    # ports:
+    #   - "9898:9898"
+
+    environment:
+      TZ: ${TZ}
+      BACKREST_DATA: /data
+      BACKREST_CONFIG: /config/config.json
+      XDG_CACHE_HOME: /cache
+      GOMAXPROCS: 1 # Zmusza zarówno Backrest, jak i wywoływany przez niego 'restic' do używania 1 wątku
+
+    # Sztywny limit na poziomie Dockera – kontener nigdy nie weźmie więcej niż 80% jednego rdzenia (40% całego Celerona J4005)
+    cpus: 0.8
+
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      
+      - data:/data
+      - config:/config
+      - cache:/cache
+
+      # katalogi do backupu
+      - ${DATA_DIR}:/backup/stacks-data:ro
+      - ${BACKUP_DIR}:/backup/stacks-backup:ro
+      - /volume1/home:/backup/home:ro
+      - /volume1/photos:/backup/photos:ro
+      - /volume1/Backup:/backup/Backup:ro
+    
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: proxy
+      traefik.http.routers.backrest.rule: Host(`backrest.hyperion.${DOMAIN_NAME}`)
+      traefik.http.routers.backrest.entrypoints: websecure
+      traefik.http.routers.backrest.tls.certresolver: letsencrypt
+      traefik.http.services.backrest.loadbalancer.server.port: 9898
+    
+      homepage.group: core
+      homepage.name: backrest (hyperion)
+      homepage.icon: backrest
+      homepage.href: https://backrest.hyperion.${DOMAIN_NAME}
+      homepage.description: Backup tool
+
+volumes:
+  data:
+  config:
+  cache:
+
+networks:
+  proxy:
+    external: true
