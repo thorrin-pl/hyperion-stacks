@@ -3,7 +3,7 @@ name: hyperion-docker-proxy
 services:
 
   docker-proxy:
-    image: lscr.io/linuxserver/socket-proxy:latest
+    image: lscr.io/linuxserver/socket-proxy:3.4.9-r0-ls109
     container_name: hyperion-docker-proxy
     restart: unless-stopped
     security_opt:

@@ -2,8 +2,8 @@ name: traefik
 
 services:
   traefik:
+    image: traefik:v3.8.3
     container_name: traefik
-    image: traefik:v3
     restart: always
 
     security_opt:
@@ -23,7 +23,6 @@ services:
       # - "8880:8880"   # potrzebne tylko, jeśli cloudflared działa poza siecią Dockera
 
     volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro
       - certs:/var/traefik/certs
 
     configs:
@@ -40,6 +39,7 @@ services:
 
     networks:
       - proxy
+      - docker-ro
     
     extra_hosts:
       - "host.docker.internal:host-gateway" # wymagane na Linuksie dla host.docker.internal
@@ -66,7 +66,7 @@ services:
       traefik.http.middlewares.default-chain.chain.middlewares: "headers@docker,compression@docker"
 
       # Dashboard
-      traefik.http.routers.traefik.rule: Host(`traefik.hyperion.${DOMAIN_NAME}`)
+      traefik.http.routers.traefik.rule: Host(`traefik.codex.${DOMAIN_NAME}`)
       traefik.http.routers.traefik.entrypoints: websecure
       traefik.http.routers.traefik.service: api@internal
       traefik.http.routers.traefik.tls: "true"
@@ -76,19 +76,15 @@ services:
 
       # Homepage
       homepage.group: core
-      homepage.name: Traefik (hyperion)
+      homepage.name: Traefik (codex)
       homepage.icon: traefik
-      homepage.href: https://traefik.hyperion.${DOMAIN_NAME}
+      homepage.href: https://traefik.codex.${DOMAIN_NAME}
       homepage.description: Reverse Proxy
-
-      # ADM
-      traefik.http.routers.adm.rule: "Host(`adm.${DOMAIN_NAME}`) || Host(`hyperion.${DOMAIN_NAME}`)"
-      traefik.http.routers.adm.entrypoints: websecure
-      traefik.http.routers.adm.tls.certresolver: letsencrypt
-      traefik.http.services.adm.loadbalancer.server.url: http://host.docker.internal:8080
 
 networks:
   proxy:
+    external: true
+  docker-ro:
     external: true
 
 volumes:
@@ -140,7 +136,7 @@ configs:
 
       providers:
         docker:
-          endpoint: "unix:///var/run/docker.sock"
+          endpoint: "tcp://hyperion-docker-proxy:2375"
           exposedByDefault: false
           network: proxy
 
