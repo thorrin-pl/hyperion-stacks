@@ -8,5 +8,6 @@ working_dir: stacks/
 auto_discovery:
   enabled: true
   depth: 1
+  delete: true
 env_files:
   - ../global.sops.env
