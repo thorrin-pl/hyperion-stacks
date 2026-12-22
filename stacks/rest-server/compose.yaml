@@ -2,19 +2,22 @@ name: rest-server
 
 services:
   rest-server:
-    image: restic/rest-server:latest
+    image: restic/rest-server:0.13.0
     container_name: rest-server
     restart: unless-stopped
     security_opt:
       - no-new-privileges:true
     environment:
-      # --private-repos wymusza uwierzytelnianie per użytkownik (plik .htpasswd)
-      # Usuń --append-only, jeśli chcesz robić prune zdalnie z Backresta na andromedzie
+      TZ: ${TZ:-Europe/Warsaw}
       OPTIONS: "--private-repos --prometheus"
       PASSWORD_FILE: /run/secrets/htpasswd
-    secrets:
-      - htpasswd
     ports:
       - "10.10.10.1:8000:8000"
     volumes:
       - /volume1/Backup/restic-andromeda:/data
+    secrets:
+      - htpasswd
+
+secrets:
+  htpasswd:
+    file: ./htpasswd.sops.secret
