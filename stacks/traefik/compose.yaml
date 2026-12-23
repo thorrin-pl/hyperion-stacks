@@ -85,7 +85,7 @@ services:
       traefik.http.routers.adm.rule: "Host(`adm.${DOMAIN_NAME}`) || Host(`hyperion.${DOMAIN_NAME}`)"
       traefik.http.routers.adm.entrypoints: websecure
       traefik.http.routers.adm.tls.certresolver: letsencrypt
-      traefik.http.services.adm.loadbalancer.server.url: http://host.docker.internal:8080 
+      traefik.http.services.adm.loadbalancer.server.url: http://10.0.20.12:8080 
 
 networks:
   proxy:
