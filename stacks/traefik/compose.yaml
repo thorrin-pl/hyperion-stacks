@@ -66,7 +66,7 @@ services:
       traefik.http.middlewares.default-chain.chain.middlewares: "headers@docker,compression@docker"
 
       # Dashboard
-      traefik.http.routers.traefik.rule: Host(`traefik.codex.${DOMAIN_NAME}`)
+      traefik.http.routers.traefik.rule: Host(`traefik.hyperion.${DOMAIN_NAME}`)
       traefik.http.routers.traefik.entrypoints: websecure
       traefik.http.routers.traefik.service: api@internal
       traefik.http.routers.traefik.tls: "true"
@@ -76,10 +76,16 @@ services:
 
       # Homepage
       homepage.group: core
-      homepage.name: Traefik (codex)
+      homepage.name: Traefik (hyperion)
       homepage.icon: traefik
-      homepage.href: https://traefik.codex.${DOMAIN_NAME}
+      homepage.href: https://traefik.hyperion.${DOMAIN_NAME}
       homepage.description: Reverse Proxy
+
+      # ADM
+      traefik.http.routers.adm.rule: "Host(`adm.${DOMAIN_NAME}`) || Host(`hyperion.${DOMAIN_NAME}`)"
+      traefik.http.routers.adm.entrypoints: websecure
+      traefik.http.routers.adm.tls.certresolver: letsencrypt
+      traefik.http.services.adm.loadbalancer.server.url: http://host.docker.internal:8080 
 
 networks:
   proxy:
