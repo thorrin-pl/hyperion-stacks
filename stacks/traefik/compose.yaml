@@ -23,6 +23,7 @@ services:
       # - "8880:8880"   # potrzebne tylko, jeśli cloudflared działa poza siecią Dockera
 
     volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
       - certs:/var/traefik/certs
 
     configs:
@@ -39,8 +40,7 @@ services:
 
     networks:
       - proxy
-      - docker-ro
-    
+
     extra_hosts:
       - "host.docker.internal:host-gateway" # wymagane na Linuksie dla host.docker.internal
 
@@ -85,7 +85,7 @@ services:
       traefik.http.routers.adm.rule: "Host(`adm.${DOMAIN_NAME}`) || Host(`hyperion.${DOMAIN_NAME}`)"
       traefik.http.routers.adm.entrypoints: websecure
       traefik.http.routers.adm.tls.certresolver: letsencrypt
-      traefik.http.services.adm.loadbalancer.server.url: http://10.0.20.12:8080 
+      traefik.http.services.adm.loadbalancer.server.url: http://host.docker.internal:8080 
 
 networks:
   proxy:
@@ -142,7 +142,7 @@ configs:
 
       providers:
         docker:
-          endpoint: "tcp://hyperion-docker-proxy:2375"
+          endpoint: "unix:///var/run/docker.sock"
           exposedByDefault: false
           network: proxy
 
