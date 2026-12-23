@@ -71,8 +71,8 @@ services:
       traefik.http.routers.traefik.service: api@internal
       traefik.http.routers.traefik.tls: "true"
       traefik.http.routers.traefik.tls.certresolver: letsencrypt
-      # traefik.http.routers.traefik.tls.domains[0].main: ${DOMAIN_NAME}
-      # traefik.http.routers.traefik.tls.domains[0].sans: "*.${DOMAIN_NAME}"
+      traefik.http.routers.traefik.tls.domains[0].main: ${DOMAIN_NAME}
+      traefik.http.routers.traefik.tls.domains[0].sans: "*.${DOMAIN_NAME},*.hyperion.${DOMAIN_NAME}"
 
       # Homepage
       homepage.group: core
