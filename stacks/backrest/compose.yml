@@ -31,7 +31,7 @@ services:
       - /volume1/home:/backup/home:ro
       - /volume1/photos:/backup/photos:ro
       - /volume1/Backup:/backup/Backup:ro
-
+  
     secrets:
       - b2_apps_pass
       - b2_apps_id
