@@ -6,6 +6,7 @@ services:
     container_name: backrest
     restart: always
     security_opt: [ no-new-privileges:true ]
+    x-backup: { strategy: none }
 
     # Sztywny limit na poziomie Dockera – kontener nigdy nie weźmie więcej niż 80% jednego rdzenia (40% całego Celerona J4005)
     cpus: 0.8

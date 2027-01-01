@@ -5,14 +5,19 @@ services:
     image: cloudflare/cloudflared:2026.12.2
     container_name: cloudflared
     restart: unless-stopped
-    security_opt: [ no-new-privileges:true ]
     command: tunnel --no-autoupdate run
+    security_opt: [ no-new-privileges:true ]
+    x-backup: { strategy: none }
+
     environment:
       TUNNEL_TOKEN_FILE: /run/secrets/tunnel_token
+    
     secrets:
       - tunnel_token
+    
     networks:
       - tunnel
+    
     mem_limit: 64m
 
 secrets:

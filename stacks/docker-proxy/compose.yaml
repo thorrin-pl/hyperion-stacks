@@ -6,13 +6,17 @@ services:
     image: lscr.io/linuxserver/socket-proxy:3.4.9-r0-ls109
     container_name: hyperion-docker-proxy
     restart: unless-stopped
-    security_opt:
-      - no-new-privileges:true
+    security_opt: [ no-new-privileges:true ]
+    x-backup: { strategy: none }
+
     environment:
       - CONTAINERS=1
       - POST=0
+    
     ports:
       - "10.10.10.1:2375:2375"
+    
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
+    
     mem_limit: 64m
