@@ -10,6 +10,7 @@ Pliki zaszyfrowane (SOPS / Ansible Vault) oraz sekrety są celowo pomijane.
 - `.github/workflows/bump-version.yml`
 - `.github/workflows/dependabot-ai-review.yaml`
 - `.github/workflows/update-context.yml`
+- `.github/workflows/update-docs.yml`
 - `.gitleaks.toml`
 - `.pre-commit-config.yaml`
 - `doco-cd/compose.yaml`
@@ -391,6 +392,69 @@ jobs:
           git push
 ```
 
+## `.github/workflows/update-docs.yml`
+
+```yaml
+name: Update Backup Docs
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "stacks/*/compose.yaml"
+      - "stacks/*/*.env"
+      - "doco-cd/compose.yaml"
+      - "scripts/gen-docs.py"
+      - ".github/workflows/update-docs.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "stacks/*/compose.yaml"
+      - "stacks/*/*.env"
+      - "doco-cd/compose.yaml"
+      - "scripts/gen-docs.py"
+      - ".github/workflows/update-docs.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: update-docs-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install PyYAML
+        run: pip install --quiet pyyaml
+
+      - name: Generate and validate BACKUPS.md
+        run: python3 scripts/gen-docs.py
+
+      - name: Commit updated BACKUPS.md
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          git add BACKUPS.md
+          if git diff --cached --quiet; then
+            echo "Brak zmian w BACKUPS.md"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "docs: regenerate BACKUPS.md [skip ci]"
+          git push
+```
+
 ## `.gitleaks.toml`
 
 ```toml
@@ -485,6 +549,7 @@ services:
     container_name: backrest
     restart: always
     security_opt: [ no-new-privileges:true ]
+    x-backup: { strategy: none }
 
     # Sztywny limit na poziomie Dockera – kontener nigdy nie weźmie więcej niż 80% jednego rdzenia (40% całego Celerona J4005)
     cpus: 0.8
@@ -567,14 +632,19 @@ services:
     image: cloudflare/cloudflared:2026.12.2
     container_name: cloudflared
     restart: unless-stopped
-    security_opt: [ no-new-privileges:true ]
     command: tunnel --no-autoupdate run
+    security_opt: [ no-new-privileges:true ]
+    x-backup: { strategy: none }
+
     environment:
       TUNNEL_TOKEN_FILE: /run/secrets/tunnel_token
+    
     secrets:
       - tunnel_token
+    
     networks:
       - tunnel
+    
     mem_limit: 64m
 
 secrets:
@@ -597,15 +667,19 @@ services:
     image: lscr.io/linuxserver/socket-proxy:3.4.9-r0-ls109
     container_name: hyperion-docker-proxy
     restart: unless-stopped
-    security_opt:
-      - no-new-privileges:true
+    security_opt: [ no-new-privileges:true ]
+    x-backup: { strategy: none }
+
     environment:
       - CONTAINERS=1
       - POST=0
+    
     ports:
       - "10.10.10.1:2375:2375"
+    
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
+    
     mem_limit: 64m
 ```
 
@@ -617,8 +691,12 @@ services:
     image: amir20/dozzle:v11.6.7
     container_name: dozzle-agent
     command: agent
+    security_opt: [ no-new-privileges:true ]
+    x-backup: { strategy: none }
+    
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
+    
     ports:
       - 7007:7007
 ```
@@ -631,17 +709,21 @@ services:
     image: nginx:latest
     container_name: files-nginx
     restart: unless-stopped
-    security_opt:
-      - no-new-privileges:true
+    security_opt: [ no-new-privileges:true ]
+    x-backup: { strategy: none }
+
     configs:
       - source: default_config
         target: /etc/nginx/conf.d/default.conf
+    
     volumes:
       - /volume1/logos:/data:ro # folder z udostępnianymi plikami
+    
     networks:
       - proxy
     # ports:
     #   - "3000:80"
+    
     labels:
       traefik.enable: "true"
       traefik.docker.network: proxy
@@ -715,8 +797,8 @@ services:
     image: traefik:v3.8.3
     container_name: traefik
     restart: always
-
     security_opt: [ no-new-privileges:true ]
+    x-backup: { strategy: none }
 
     environment:
       TZ: ${TZ:-Europe/Warsaw}
